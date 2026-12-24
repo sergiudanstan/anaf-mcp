@@ -50,7 +50,7 @@ class CompactIndexTests(unittest.TestCase):
                 "CREATE TABLE firme (nume_norm TEXT NOT NULL, cui INTEGER NOT NULL, "
                 "PRIMARY KEY(nume_norm, cui)) WITHOUT ROWID"
             )
-            con.execute("INSERT INTO firme VALUES ('arobs transilvania software s a', 11291045)")
+            con.execute("INSERT INTO firme VALUES ('firma fictiva exemplu s r l', 1000000000)")
             con.execute("CREATE TABLE meta (cheie TEXT, valoare TEXT)")
             con.execute("INSERT INTO meta VALUES ('firme', '1')")
             con.commit()
@@ -59,7 +59,7 @@ class CompactIndexTests(unittest.TestCase):
             previous = os.environ.get("ANAF_MCP_INDEX_DB")
             os.environ["ANAF_MCP_INDEX_DB"] = path
             try:
-                result = anaf_mcp.tool_search_company({"nume": "AROBS", "limita": 5})
+                result = anaf_mcp.tool_search_company({"nume": "FIRMA FICTIVA", "limita": 5})
             finally:
                 if previous is None:
                     os.environ.pop("ANAF_MCP_INDEX_DB", None)
@@ -67,8 +67,8 @@ class CompactIndexTests(unittest.TestCase):
                     os.environ["ANAF_MCP_INDEX_DB"] = previous
 
         self.assertEqual(result["gasite"], 1)
-        self.assertEqual(result["rezultate"][0]["cui"], 11291045)
-        self.assertEqual(result["rezultate"][0]["denumire"], "AROBS TRANSILVANIA SOFTWARE S A")
+        self.assertEqual(result["rezultate"][0]["cui"], 1000000000)
+        self.assertEqual(result["rezultate"][0]["denumire"], "FIRMA FICTIVA EXEMPLU S R L")
 
 
 if __name__ == "__main__":

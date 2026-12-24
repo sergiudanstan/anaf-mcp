@@ -31,8 +31,8 @@ def call(name, arguments):
 
 class InputHandlingTests(unittest.TestCase):
     def test_normalize_cui(self):
-        self.assertEqual(anaf_mcp.normalize_cui(" RO 14399840 "), 14399840)
-        self.assertEqual(anaf_mcp.normalize_cui(14399840), 14399840)
+        self.assertEqual(anaf_mcp.normalize_cui(" RO 1000000000 "), 1000000000)
+        self.assertEqual(anaf_mcp.normalize_cui(1000000000), 1000000000)
         for bad in ("abc", "", "12;DROP", "-5", None):
             with self.assertRaises(ValueError):
                 anaf_mcp.normalize_cui(bad)

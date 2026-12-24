@@ -13,6 +13,22 @@ Implementarea folosește doar biblioteca standard Python.
 
 **Live:** https://sergiudanstan.github.io/anaf-mcp/
 
+## Scop și limitări
+
+`anaf-mcp` este un server MCP read-only pentru consultarea surselor publice românești, cu transport local stdio și remote Streamable HTTP. Nu este un serviciu oficial al ANAF, BNR, ONRC sau Ministerului Finanțelor și nu furnizează consultanță fiscală, juridică sau financiară. Un rezultat de căutare, o conversie sau o clasificare fiscală trebuie interpretată în contextul datei și sursei, nu ca o garanție a bonității sau conformității unei firme.
+
+Datele publice pot include informații despre persoane sau profesioniști. Folosește numai date și identificatori necesari și autorizați pentru scopul tău. Endpointul remote nu are autentificare; nu transmite secrete, documente private sau liste confidențiale către un deployment public. Pentru dezvoltare, verifică mai întâi cu fixture-uri sintetice în regim offline.
+
+## Verificare offline
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Testele folosesc răspunsuri simulate, index SQLite sintetic, protocolul stdio și conexiuni HTTP exclusiv pe loopback. Nu interoghează ANAF, BNR, ONRC sau firme reale și nu descarcă indexul public. Testele nu confirmă disponibilitatea, termenii, exactitatea sau actualitatea surselor live.
+
+**Versiune:** codul se publică prin tag-uri `v*`; release-ul `latest` este separat și conține indexul de date, nu codul.
+
 ## Ce date ia și de unde
 
 | Sursă | Endpoint | Ce conține |
@@ -89,10 +105,10 @@ Ai nevoie doar de Python 3 (există deja pe macOS și Linux; pe Windows se ia de
 ```bash
 git clone https://github.com/sergiudanstan/anaf-mcp.git
 cd anaf-mcp
-python3 anaf_mcp.py --firma 14399840     # test rapid, trebuie să scoată datele eMAG
+python3 -m unittest discover -s tests -v  # verificare offline, fără interogări reale
 ```
 
-Dacă vezi un JSON cu `"denumire": "DANTE INTERNATIONAL SA"`, serverul merge. Reține calea absolută a fișierului — o folosești mai jos:
+Dacă testele trec, verificarea locală de bază este completă. Reține calea absolută a fișierului — o folosești mai jos:
 
 ```bash
 pwd    # ex: /Users/dan/anaf-mcp  →  calea completă e /Users/dan/anaf-mcp/anaf_mcp.py
@@ -121,9 +137,9 @@ claude mcp list          # anaf trebuie să apară cu ✓ connected
 În sesiunea Claude Code, `/mcp` îți arată tool-urile încărcate. De acolo încolo ceri în limbaj natural:
 
 ```
-verifică CUI 14399840 la ANAF
-ia-mi bilanțul pe 2024 pentru 14399840 și spune-mi marja netă
-am lista asta de CUI-uri din facturi — zi-mi care sunt inactive sau neplătitoare de TVA
+verifică un CUI autorizat la ANAF
+arată-mi câmpurile disponibile dintr-un bilanț pentru un CUI autorizat
+cum se verifică statutul TVA pentru identificatori autorizați?
 cât era euro pe 30 iunie 2026?
 convertește 12.500 EUR în RON la cursul din 15 martie 2026
 ```
@@ -147,7 +163,7 @@ codex mcp add anaf -- python3 /CALEA/ABSOLUTA/CATRE/anaf-mcp/anaf_mcp.py
 codex mcp list
 ```
 
-Repornești `codex` și ceri la fel, în limbaj natural: *„verifică la ANAF CUI-ul 14399840"*.
+Repornești `codex` și ceri la fel, în limbaj natural: *„verifică la ANAF CUI-ul autorizat"*.
 
 > Atenție la numele secțiunii: în Codex e `mcp_servers` (cu underscore), în Claude e `mcpServers` (camelCase). E cea mai frecventă greșeală.
 
@@ -191,7 +207,7 @@ Build-ul **nu poate rula pe runnerele GitHub**: data.gov.ro rezolvă DNS-ul, dar
 Fără index, celelalte tool-uri merg normal — doar cele două spun că lipsește.
 
 ```bash
-python3 anaf_mcp.py --cauta dante international
+python3 anaf_mcp.py --cauta "<DENUMIRE_AUTORIZATĂ>"
 python3 anaf_mcp.py --top 4754
 ```
 
@@ -203,15 +219,15 @@ utilizatorului. Varianta compactă păstrează CUI-ul și numele normalizat pent
 
 ## 6. Verificare din terminal, fără client
 
-Fiecare tool are un echivalent CLI, util ca să vezi dacă problema e la server sau la client:
+Comenzile operaționale de mai jos pot consulta surse live sau indexul local; înlocuiește substituenții numai cu identificatori autorizați. Comanda unittest rămâne opțiunea offline. Opțiunea CLI istorică `--test` face o interogare BNR reală și nu este un test offline.
 
 ```bash
-python3 anaf_mcp.py --firma RO14399840
-python3 anaf_mcp.py --bilant 14399840 2024
+python3 anaf_mcp.py --firma "<CUI_AUTORIZAT>"
+python3 anaf_mcp.py --bilant "<CUI_AUTORIZAT>" 2024
 python3 anaf_mcp.py --curs 2026-06-30
 python3 anaf_mcp.py --caen instalatii electrice
-python3 anaf_mcp.py --cauta dante international
-python3 anaf_mcp.py --test
+python3 anaf_mcp.py --cauta "<DENUMIRE_AUTORIZATĂ>"
+python3 -m unittest discover -s tests -v
 ```
 
 ## 7. Dacă nu merge
@@ -287,4 +303,4 @@ Vezi [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) și [CHANGEL
 
 ## Licență
 
-MIT — vezi [LICENSE](LICENSE). Datele aparțin ANAF și BNR; serverul doar le citește din endpoint-urile publice.
+MIT — vezi [LICENSE](LICENSE) pentru cod. Datele sursă provin din ANAF, BNR, ONRC și Ministerul Finanțelor; disponibilitatea publică a datelor nu extinde drepturile acordate prin licența software.

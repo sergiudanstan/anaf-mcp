@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-24
+
+### Changed
+- Clarified offline testing, public endpoint privacy, data-source limitations and separation of code and data releases.
+- Replaced real company identifiers in two unit-test fixtures with fictional data; no live service logic changed.
+
 ## [1.4.0] - 2026-11-25
 
 `anaf-mcp` is a read-only MCP server for Romanian public data, written with the Python standard
@@ -32,5 +38,6 @@ is the data index, not the code).
   SHAs, `persist-credentials: false`, read-only default permissions, and the `ani` input passed
   through an environment variable instead of being expanded inside the shell script.
 
-[Unreleased]: https://github.com/sergiudanstan/anaf-mcp/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sergiudanstan/anaf-mcp/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/sergiudanstan/anaf-mcp/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/sergiudanstan/anaf-mcp/releases/tag/v1.4.0
