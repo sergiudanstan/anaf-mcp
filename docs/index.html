@@ -98,6 +98,10 @@ footer{margin:70px 0 0;padding:26px 0 50px;border-top:1px solid var(--line);colo
 
 <main class="wrap">
 
+<h2>Scop și limitări</h2>
+<p>Proiect software independent, read-only, nu serviciu oficial al ANAF, BNR, ONRC sau Ministerului Finanțelor și nu consultanță fiscală, juridică ori financiară. Un rezultat trebuie interpretat în contextul datei și sursei. Endpointul remote nu are autentificare; nu transmite secrete, documente private sau liste confidențiale.</p>
+<p>Verificarea offline folosește exclusiv fixture-uri sintetice și conexiuni HTTP pe loopback: <code>python3 -m unittest discover -s tests -v</code>. Nu interoghează surse live și nu descarcă indexul public. Release-urile <code>v*</code> conțin codul; release-ul <code>latest</code> este indexul de date.</p>
+
 <h2>Ce face</h2>
 <p>Un server <a href="https://modelcontextprotocol.io">MCP</a> care poate rula remote prin Streamable HTTP sau local pe calculatorul tău și dă asistentului acces la surse publice și gratuite:</p>
 <table>
@@ -145,8 +149,8 @@ codex mcp list</code></pre>
 <p>Ai nevoie doar de Python 3 — există deja pe macOS și Linux; pe Windows se ia de pe <a href="https://www.python.org/downloads/">python.org</a>.</p>
 <pre><code>git clone https://github.com/sergiudanstan/anaf-mcp.git
 cd anaf-mcp
-python3 anaf_mcp.py --firma 14399840</code></pre>
-<p>Dacă vezi un JSON cu <code>"denumire": "DANTE INTERNATIONAL SA"</code>, serverul merge. Reține calea absolută — o folosești la pașii următori:</p>
+python3 -m unittest discover -s tests -v</code></pre>
+<p>Dacă testele trec, verificarea offline de bază este completă. Reține calea absolută — o folosești la pașii următori:</p>
 <pre><code>pwd    # ex: /Users/dan/anaf-mcp
        # → calea completă e /Users/dan/anaf-mcp/anaf_mcp.py</code></pre>
 
@@ -157,9 +161,9 @@ python3 anaf_mcp.py --firma 14399840</code></pre>
 <pre><code>claude mcp add anaf -s user -- python3 /CALEA/ABSOLUTA/CATRE/anaf-mcp/anaf_mcp.py
 claude mcp list          # anaf trebuie să apară cu ✓ connected</code></pre>
 <p>În sesiune, <code>/mcp</code> îți arată tool-urile încărcate. De acolo încolo ceri în limbaj natural:</p>
-<pre><code>verifică CUI 14399840 la ANAF
-ia-mi bilanțul pe 2024 pentru 14399840 și spune-mi marja netă
-am lista asta de CUI-uri din facturi — care sunt inactive sau neplătitoare de TVA?
+<pre><code>verifică un CUI autorizat la ANAF
+arată-mi câmpurile disponibile dintr-un bilanț pentru un CUI autorizat
+cum se verifică statutul TVA pentru identificatori autorizați?
 cât era euro pe 30 iunie 2026?
 convertește 12.500 EUR în RON la cursul din 15 martie 2026</code></pre>
 <p>Ștergi serverul cu <code>claude mcp remove anaf</code>.</p>
@@ -196,14 +200,14 @@ codex mcp list</code></pre>
 <p>În deployment-ul remote, indexul compact este inclus automat; utilizatorul nu descarcă nimic.</p>
 
 <div class="step"><span class="num">6</span><h3>Verificare din terminal, fără client</h3></div>
-<p>Fiecare tool are un echivalent CLI — util ca să vezi dacă problema e la server sau la client:</p>
-<pre><code>python3 anaf_mcp.py --firma RO14399840
-python3 anaf_mcp.py --bilant 14399840 2024
+<p>Comenzile operaționale pot consulta surse live sau indexul local; introdu numai identificatori autorizați. Opțiunea istorică <code>--test</code> interoghează BNR live; comanda unittest este verificarea offline.</p>
+<pre><code>python3 anaf_mcp.py --firma "&lt;CUI_AUTORIZAT&gt;"
+python3 anaf_mcp.py --bilant "&lt;CUI_AUTORIZAT&gt;" 2024
 python3 anaf_mcp.py --curs 2026-06-30
 python3 anaf_mcp.py --caen instalatii electrice
-python3 anaf_mcp.py --cauta dante international
+python3 anaf_mcp.py --cauta "&lt;DENUMIRE_AUTORIZATĂ&gt;"
 python3 anaf_mcp.py --top 4754
-python3 anaf_mcp.py --test</code></pre>
+python3 -m unittest discover -s tests -v</code></pre>
 
 <h2>Dacă nu merge</h2>
 <table>
